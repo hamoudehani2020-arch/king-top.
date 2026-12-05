@@ -146,7 +146,6 @@
       cursor: pointer;
     }
 
-    /* بطاقة إتمام الطلب وطرق الدفع */
     .order-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -275,7 +274,7 @@
 
   <div class="container">
 
-    <!-- 1. الصفحة الرئيسية: الأقسام الأربعة -->
+    <!-- 1. الصفحة الرئيسية -->
     <div id="homeView">
       <div class="hero">
         <h1 id="heroTitle">أهلاً بك في متجر KING TOP</h1>
@@ -318,7 +317,7 @@
       <div class="grid" id="itemsGrid"></div>
     </div>
 
-    <!-- 3. صفحة الباقات للعبة / الخدمة المختارة -->
+    <!-- 3. صفحة الباقات -->
     <div id="packagesView" class="hidden">
       <div class="nav-bar">
         <div class="section-title" id="pkgViewTitle">الباقات</div>
@@ -327,7 +326,7 @@
       <div class="grid" id="packagesGrid"></div>
     </div>
 
-    <!-- 4. الخطوة الأخيرة: اختيار خيارات الدفع وإتمام الطلب -->
+    <!-- 4. صفحة الدفع وإتمام الطلب -->
     <div id="checkoutView" class="hidden">
       <div class="nav-bar">
         <div class="section-title">💳 إتمام الطلب والدفع</div>
@@ -351,13 +350,11 @@
           </div>
         </div>
 
-        <!-- تفاصيل الدفع اليدوي -->
         <div id="panelManual" class="pay-details">
           <div style="font-weight:800; color:var(--primary); margin-bottom:6px;">🤝 الدفع اليدوي</div>
           <p style="color:var(--text-muted); font-size:0.85rem;">سيتم التنسيق معك مباشرة عبر واتساب لتأكيد طريقة الدفع المناسبة لك وتسليم الطلب فوراً.</p>
         </div>
 
-        <!-- تفاصيل شام كاش -->
         <div id="panelSham" class="pay-details hidden">
           <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">📱 الدفع عبر شام كاش (Sham Cash)</div>
           <div style="font-size:0.85rem; color:#fff; font-weight:700; margin-bottom:4px;">الاسم: رشا أسد عمر</div>
@@ -367,7 +364,6 @@
           <button type="button" class="copy-btn" onclick="copyText('shamAddress', this)">📋 نسخ عنوان شام كاش</button>
         </div>
 
-        <!-- تفاصيل محفظة الثقة -->
         <div id="panelThiqa" class="pay-details hidden">
           <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">🛡️ الدفع عبر محفظة الثقة</div>
           <div style="font-size:0.85rem; color:#fff; font-weight:700; margin-bottom:4px;">الاسم: عمران زكوان منور</div>
@@ -437,9 +433,10 @@
       paymentMethod: "الدفع اليدوي"
     };
 
+    // جلب أحدث الأسعار والإعدادات من لوحة الإدارة دون تخزين مؤقت
     async function loadStoreConfig() {
       try {
-        const res = await fetch("/api/settings");
+        const res = await fetch("/api/settings?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
         if (data.ok && data.config) {
           storeConfig = { ...storeConfig, ...data.config };
