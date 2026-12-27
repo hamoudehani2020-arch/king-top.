@@ -460,7 +460,6 @@
     </div>
 
     <button type="button" class="drawer-item" onclick="showHome(); closeDrawer();">🏠 الصفحة الرئيسية</button>
-    <button type="button" class="drawer-item" onclick="openStaticPage('usersView'); closeDrawer();">👥 مستخدمو الموقع (<span id="onlineBadgeCount">0</span> متصل)</button>
     <a id="drawerWaLink" href="https://wa.me/84995359108" target="_blank" class="drawer-item" onclick="closeDrawer()">💬 التواصل عبر واتساب</a>
     <button type="button" class="drawer-item" onclick="openStaticPage('howToView'); closeDrawer();">📖 طريقة الشحن والطلب</button>
     <button type="button" class="drawer-item" onclick="openAdminSection(); closeDrawer();">🔐 لوحة الإدارة</button>
@@ -655,28 +654,19 @@
         <button type="button" class="btn-primary" onclick="saveAdminChanges()">💾 حفظ جميع التعديلات</button>
         <button type="button" class="btn-danger" onclick="resetDefaultStore()">🔄 استعادة الإعدادات الافتراضية</button>
         <div class="status" id="adminSaveStatus" style="color: var(--success);"></div>
-      </div>
-    </div>
 
-    <!-- 8. صفحة جميع المستخدمين المتصلين والمسجلين -->
-    <div id="usersView" class="hidden">
-      <div class="nav-bar">
-        <div class="section-title">👥 مستخدمو متجر KING TOP</div>
-        <button type="button" class="back-btn" onclick="showHome()">رجوع للرئيسية ➔</button>
-      </div>
-
-      <div class="box-card">
+        <!-- 3. قائمة المستخدمين داخل لوحة الإدارة -->
+        <h2>3. مستخدمو الموقع (المتصلون والمسجلون)</h2>
         <div class="order-summary">
           🟢 المتصلون الآن: <span id="totalOnlineCount">0</span> &nbsp;|&nbsp;
-          📋 إجمالي الزوار المسجلين: <span id="totalUsersCount">0</span>
+          📋 إجمالي الأجهزة المسجلة: <span id="totalUsersCount">0</span>
         </div>
 
         <div class="form-group" style="display:flex; gap:8px;">
-          <input type="text" id="visitorNameInput" placeholder="اكتب اسمك أو لقبك ليظهر للجميع..." />
+          <input type="text" id="visitorNameInput" placeholder="تعديل اسمك الظاهر في القائمة (مثلاً: المدير)..." />
           <button type="button" class="back-btn" onclick="saveVisitorName()" style="white-space:nowrap;">حفظ الاسم</button>
         </div>
 
-        <h2>قائمة المستخدمين</h2>
         <ul class="info-list" id="usersListContainer">
           <li>جاري تحميل قائمة المستخدمين...</li>
         </ul>
@@ -843,7 +833,7 @@
     let selectedPayment = "الدفع اليدوي";
     let isAdminLoggedIn = false;
 
-    const ALL_VIEWS = ["homeView", "categoryView", "packagesView", "checkoutView", "howToView", "termsView", "adminView", "usersView"];
+    const ALL_VIEWS = ["homeView", "categoryView", "packagesView", "checkoutView", "howToView", "termsView", "adminView"];
 
     function switchView(viewId) {
       ALL_VIEWS.forEach(id => document.getElementById(id).classList.add("hidden"));
@@ -1121,10 +1111,10 @@
     showHome();
   </script>
 
-  <!-- سكربت تتبع وعرض جميع المستخدمين المتصلين والمسجلين عبر المتغير السري KINGTOP_FB -->
+  <!-- سكربت تتبع وعرض جميع المستخدمين داخل لوحة الإدارة عبر المتغير السري KINGTOP_FB -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, onDisconnect, serverTimestamp, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, onDisconnect, serverTimestamp, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     try {
       const response = await fetch("/api/fb");
@@ -1211,6 +1201,11 @@
         input.value = "";
       };
 
+      window.deleteUserRecord = function (targetId) {
+        if (!confirm("هل تريد حذف سجل هذا المستخدم من القائمة؟")) return;
+        remove(ref(db, "users/" + targetId));
+      };
+
       onValue(ref(db, "users"), (snapshot) => {
         const data = snapshot.val() || {};
         const listEl = document.getElementById("usersListContainer");
@@ -1249,13 +1244,15 @@
               <b>👤 ${u.name || "زائر"}${isMe} ${devLabel}</b>
               <span style="font-size:0.78rem; color:var(--text-muted);">ID: ${u.id}</span>
             </div>
-            <div>${statusBadge}</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${statusBadge}
+              <button type="button" class="del-btn" style="padding: 4px 9px; font-size: 0.8rem;" onclick="deleteUserRecord('${u.id}')" title="حذف السجل">✕</button>
+            </div>
           `;
           listEl.appendChild(li);
         });
 
         document.getElementById("totalOnlineCount").textContent = onlineCount;
-        document.getElementById("onlineBadgeCount").textContent = onlineCount;
         document.getElementById("totalUsersCount").textContent = usersArray.length;
       });
     } catch (err) {
