@@ -280,7 +280,6 @@
     }
     .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
 
-    /* زر اختيار صورة واضح وسهل للموبايل */
     .upload-label-btn {
       display: inline-flex;
       align-items: center;
@@ -299,6 +298,33 @@
     }
     .upload-label-btn:active {
       background: rgba(245, 158, 11, 0.3);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-add-green {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--success);
+      color: var(--success);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-del-red {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
     }
 
     .pay-options {
@@ -639,7 +665,7 @@
           <input type="text" id="cfgStoreName">
         </div>
         <div class="form-group">
-          <label>صورة شعار المتجر (من التليفون / المعرض أو الكاميرا):</label>
+          <label>صورة شعار المتجر (من التليفون):</label>
           <label class="upload-label-btn">
             📷 اضغط لاختيار صورة الشعار من التليفون
             <input type="file" accept="image/*" style="display:none;" onchange="uploadImageFile(this, 'storeLogo')">
@@ -654,7 +680,12 @@
           <input type="text" id="cfgWhatsapp" placeholder="84995359108">
         </div>
 
-        <h2>2. تعديل الأقسام والصور الخارجية</h2>
+        <h2>2. إضافة أو تعديل الأقسام الخارجية</h2>
+        <div class="action-row">
+          <button type="button" class="btn-add-green" onclick="addNewCategory()">+ إضافة قسم خارجي جديد</button>
+          <button type="button" class="btn-del-red" onclick="deleteCurrentCategory()">🗑️ حذف القسم الحالي</button>
+        </div>
+
         <div class="form-group">
           <label>اختر القسم الخارجي:</label>
           <select id="adminCatSelect" onchange="onAdminCategoryChange()"></select>
@@ -682,7 +713,12 @@
           </div>
         </div>
 
-        <h2>3. تعديل الألعاب / الخدمات الداخلية وصورها</h2>
+        <h2>3. إضافة أو تعديل الألعاب / الخدمات داخل القسم</h2>
+        <div class="action-row">
+          <button type="button" class="btn-add-green" onclick="addNewItemToCategory()">+ إضافة شغلة / لعبة جديدة</button>
+          <button type="button" class="btn-del-red" onclick="deleteCurrentItem()">🗑️ حذف الشغلة الحالية</button>
+        </div>
+
         <div class="form-group">
           <label>اختر اللعبة / الخدمة داخل القسم:</label>
           <select id="adminItemSelect" onchange="loadAdminItemEditor()"></select>
@@ -707,6 +743,10 @@
               <div id="itemIconPreview" class="preview-img">🔥</div>
               <button type="button" class="del-btn" style="padding: 8px 12px;" onclick="resetItemIcon()">حذف الصورة</button>
             </div>
+          </div>
+          <div class="form-group">
+            <label>نص خانة الإدخال للزبون (مثلاً: أدخل ID اللاعب):</label>
+            <input type="text" id="editItemInputLabel" placeholder="أدخل ID اللاعب / البيانات المطلوبة:">
           </div>
           <div class="form-group">
             <label>الباقات والأسعار:</label>
@@ -957,7 +997,6 @@
       return icon;
     }
 
-    /* ضغط الصورة تلقائياً من المعرض أو الكاميرا قبل الحفظ */
     function compressImageFile(file, maxSize, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1160,7 +1199,7 @@
       }
     }
 
-    function initAdminForm() {
+    function initAdminForm(selectedCatIdx = 0, selectedItemIdx = 0) {
       document.getElementById("cfgStoreName").value = storeData.storeName;
       document.getElementById("cfgWhatsapp").value = storeData.whatsapp;
       document.getElementById("storeLogoPreview").src = storeData.storeLogo || "";
@@ -1170,11 +1209,91 @@
       storeData.categories.forEach((c, idx) => {
         catSelect.innerHTML += `<option value="${idx}">${c.title}</option>`;
       });
-      onAdminCategoryChange();
+      if (storeData.categories[selectedCatIdx]) {
+        catSelect.value = selectedCatIdx;
+      }
+      onAdminCategoryChange(selectedItemIdx);
     }
 
-    function onAdminCategoryChange() {
-      const catIdx = document.getElementById("adminCatSelect").value;
+    /* إضافة قسم خارجي جديد */
+    function addNewCategory() {
+      const title = prompt("أدخل اسم القسم الخارجي الجديد (مثلاً: بطاقات هدايا):");
+      if (!title || !title.trim()) return;
+      const newCat = {
+        id: "cat_" + Date.now(),
+        title: title.trim(),
+        sub: "اضغط للدخول",
+        icon: svgBox("#f59e0b", "⭐", "NEW", "#fff", 28),
+        defaultIcon: svgBox("#f59e0b", "⭐", "NEW", "#fff", 28),
+        items: [
+          {
+            id: "item_" + Date.now(),
+            name: "خدمة جديدة",
+            sub: "عرض الباقات",
+            icon: svgBox("#10b981", "🎁", "ITEM", "#fff", 26),
+            defaultIcon: svgBox("#10b981", "🎁", "ITEM", "#fff", 26),
+            inputLabel: "أدخل ID اللاعب / البيانات المطلوبة:",
+            packages: [{ name: "باقة 1", price: "1$" }]
+          }
+        ]
+      };
+      storeData.categories.push(newCat);
+      localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+      initAdminForm(storeData.categories.length - 1, 0);
+    }
+
+    /* حذف القسم الخارجي الحالي */
+    function deleteCurrentCategory() {
+      if (storeData.categories.length <= 1) {
+        alert("لا يمكن حذف آخر قسم متبقٍ في المتجر!");
+        return;
+      }
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
+      const catTitle = storeData.categories[catIdx].title;
+      if (!confirm(`هل أنت متأكد من حذف قسم "${catTitle}" بالكامل؟`)) return;
+      storeData.categories.splice(catIdx, 1);
+      localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+      initAdminForm(0, 0);
+    }
+
+    /* إضافة شغلة / لعبة جديدة داخل القسم المختار */
+    function addNewItemToCategory() {
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
+      const cat = storeData.categories[catIdx];
+      const name = prompt(`أدخل اسم اللعبة / الخدمة الجديدة داخل "${cat.title}":`);
+      if (!name || !name.trim()) return;
+      const newItem = {
+        id: "item_" + Date.now(),
+        name: name.trim(),
+        sub: "عرض الباقات",
+        icon: svgBox("#ea580c", "🔥", "NEW", "#fff", 26),
+        defaultIcon: svgBox("#ea580c", "🔥", "NEW", "#fff", 26),
+        inputLabel: "أدخل ID اللاعب / البيانات المطلوبة:",
+        packages: [{ name: "باقة تجريبية", price: "1$" }]
+      };
+      cat.items.push(newItem);
+      localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+      initAdminForm(catIdx, cat.items.length - 1);
+    }
+
+    /* حذف الشغلة / اللعبة الحالية من القسم */
+    function deleteCurrentItem() {
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
+      const cat = storeData.categories[catIdx];
+      if (cat.items.length <= 1) {
+        alert("يجب أن يبقى عنصر واحد على الأقل داخل القسم!");
+        return;
+      }
+      const itemIdx = Number(document.getElementById("adminItemSelect").value);
+      const itemName = cat.items[itemIdx].name;
+      if (!confirm(`هل أنت متأكد من حذف "${itemName}"؟`)) return;
+      cat.items.splice(itemIdx, 1);
+      localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+      initAdminForm(catIdx, 0);
+    }
+
+    function onAdminCategoryChange(selectedItemIdx = 0) {
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
       const cat = storeData.categories[catIdx];
 
       document.getElementById("editCatTitle").value = cat.title;
@@ -1187,6 +1306,9 @@
       cat.items.forEach((item, idx) => {
         itemSelect.innerHTML += `<option value="${idx}">${item.name}</option>`;
       });
+      if (cat.items[selectedItemIdx]) {
+        itemSelect.value = selectedItemIdx;
+      }
       loadAdminItemEditor();
     }
 
@@ -1194,7 +1316,7 @@
       const file = input.files[0];
       if (!file) return;
       compressImageFile(file, 260, (dataUrl) => {
-        const catIdx = document.getElementById("adminCatSelect").value;
+        const catIdx = Number(document.getElementById("adminCatSelect").value);
         storeData.categories[catIdx].icon = dataUrl;
         document.getElementById("catIconPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
         localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
@@ -1202,7 +1324,7 @@
     }
 
     function resetCategoryIcon() {
-      const catIdx = document.getElementById("adminCatSelect").value;
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
       const cat = storeData.categories[catIdx];
       cat.icon = cat.defaultIcon || "👑";
       document.getElementById("catIconPreview").innerHTML = renderIconHtml(cat.icon);
@@ -1214,8 +1336,8 @@
       const file = input.files[0];
       if (!file) return;
       compressImageFile(file, 260, (dataUrl) => {
-        const catIdx = document.getElementById("adminCatSelect").value;
-        const itemIdx = document.getElementById("adminItemSelect").value;
+        const catIdx = Number(document.getElementById("adminCatSelect").value);
+        const itemIdx = Number(document.getElementById("adminItemSelect").value);
         storeData.categories[catIdx].items[itemIdx].icon = dataUrl;
         document.getElementById("itemIconPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
         localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
@@ -1223,8 +1345,8 @@
     }
 
     function resetItemIcon() {
-      const catIdx = document.getElementById("adminCatSelect").value;
-      const itemIdx = document.getElementById("adminItemSelect").value;
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
+      const itemIdx = Number(document.getElementById("adminItemSelect").value);
       const item = storeData.categories[catIdx].items[itemIdx];
       const defCat = DEFAULT_STORE.categories.find(c => c.id === storeData.categories[catIdx].id);
       const defItem = defCat ? defCat.items.find(i => i.id === item.id) : null;
@@ -1235,12 +1357,13 @@
     }
 
     function loadAdminItemEditor() {
-      const catIdx = document.getElementById("adminCatSelect").value;
-      const itemIdx = document.getElementById("adminItemSelect").value;
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
+      const itemIdx = Number(document.getElementById("adminItemSelect").value);
       const item = storeData.categories[catIdx].items[itemIdx];
 
       document.getElementById("editItemName").value = item.name;
       document.getElementById("editItemSub").value = item.sub || "";
+      document.getElementById("editItemInputLabel").value = item.inputLabel || "أدخل ID اللاعب / البيانات المطلوبة:";
       document.getElementById("itemIconPreview").innerHTML = renderIconHtml(item.icon);
       document.getElementById("itemIconFileInput").value = "";
 
@@ -1280,16 +1403,17 @@
       storeData.storeName = document.getElementById("cfgStoreName").value.trim() || "KING TOP";
       storeData.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "84995359108";
 
-      const catIdx = document.getElementById("adminCatSelect").value;
+      const catIdx = Number(document.getElementById("adminCatSelect").value);
       const cat = storeData.categories[catIdx];
       cat.title = document.getElementById("editCatTitle").value.trim() || cat.title;
       cat.sub = document.getElementById("editCatSub").value.trim();
 
-      const itemIdx = document.getElementById("adminItemSelect").value;
+      const itemIdx = Number(document.getElementById("adminItemSelect").value);
       const item = cat.items[itemIdx];
 
       item.name = document.getElementById("editItemName").value.trim();
       item.sub = document.getElementById("editItemSub").value.trim();
+      item.inputLabel = document.getElementById("editItemInputLabel").value.trim() || "أدخل ID اللاعب / البيانات المطلوبة:";
 
       const updatedPkgs = [];
       document.querySelectorAll("#adminPackagesList .pkg-row").forEach(row => {
@@ -1301,7 +1425,7 @@
 
       localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
       applyBranding();
-      initAdminForm();
+      initAdminForm(catIdx, itemIdx);
       const st = document.getElementById("adminSaveStatus");
       st.textContent = "✅ تم حفظ جميع التعديلات بنجاح!";
       setTimeout(() => (st.textContent = ""), 2500);
@@ -1311,7 +1435,7 @@
       if (!confirm("هل أنت متأكد من استعادة الإعدادات الافتراضية؟")) return;
       localStorage.removeItem("kingtop_store_v2");
       storeData = structuredClone(DEFAULT_STORE);
-      initAdminForm();
+      initAdminForm(0, 0);
       applyBranding();
       alert("تمت الاستعادة بنجاح!");
     }
