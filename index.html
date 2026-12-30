@@ -96,6 +96,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow-y: auto;
     }
     .drawer-header {
       display: flex;
@@ -190,6 +191,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      background: rgba(245, 158, 11, 0.1);
+      font-size: 2.2rem;
     }
     .card-bg svg, .card-bg img { width: 76px; height: 76px; display: block; object-fit: cover; }
     .card-txt { font-size: 0.95rem; font-weight: 800; }
@@ -232,19 +235,18 @@
       cursor: pointer;
     }
 
-    /* النماذج والدفع ولوحة الإدارة */
     .box-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 20px;
     }
     .box-card h2 {
       color: var(--primary);
       font-size: 1.08rem;
-      margin: 20px 0 12px;
+      margin: 22px 0 12px;
       border-right: 4px solid var(--primary);
       padding-right: 10px;
     }
@@ -278,7 +280,7 @@
       font-size: 0.94rem;
       outline: none;
     }
-    .form-group input:focus { border-color: var(--primary); }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
 
     .pay-options {
       display: grid;
@@ -406,6 +408,16 @@
       object-fit: cover;
       border: 2px solid var(--primary);
       background: #0b0e14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      overflow: hidden;
+    }
+    .preview-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .card-editor-box {
       background: #0f131b;
@@ -466,44 +478,20 @@
 
   <div class="container">
 
-    <!-- 1. الصفحة الرئيسية: الأقسام الأربعة -->
+    <!-- 1. الصفحة الرئيسية: الأقسام الخارجية الديناميكية -->
     <div id="homeView">
       <div class="hero">
         <h1 id="heroTitle">أهلاً بك في متجر KING TOP</h1>
         <p id="heroText">شحن فوري وآمن لجميع الألعاب، الرصيد، الاشتراكات الرقمية، ودعم الحسابات</p>
       </div>
 
-      <div class="grid">
-        <div onclick="openCategory('games')" class="card">
-          <div class="card-bg"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#d97706"/><text x="50" y="54" text-anchor="middle" fill="#fff" font-weight="900" font-size="30">🎮</text><text x="50" y="79" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">GAMES</text></svg></div>
-          <div class="card-txt">شحن الألعاب</div>
-          <div class="card-sub">اضغط للدخول</div>
-        </div>
-
-        <div onclick="openCategory('telecom')" class="card">
-          <div class="card-bg"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#059669"/><text x="50" y="54" text-anchor="middle" fill="#fff" font-weight="900" font-size="30">📱</text><text x="50" y="79" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">TELECOM</text></svg></div>
-          <div class="card-txt">الرصيد والاتصالات</div>
-          <div class="card-sub">اضغط للدخول</div>
-        </div>
-
-        <div onclick="openCategory('subs')" class="card">
-          <div class="card-bg"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#7c3aed"/><text x="50" y="54" text-anchor="middle" fill="#fff" font-weight="900" font-size="30">📺</text><text x="50" y="79" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">VIP SUBS</text></svg></div>
-          <div class="card-txt">الاشتراكات الرقمية</div>
-          <div class="card-sub">اضغط للدخول</div>
-        </div>
-
-        <div onclick="openCategory('social')" class="card">
-          <div class="card-bg"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#db2777"/><text x="50" y="54" text-anchor="middle" fill="#fff" font-weight="900" font-size="30">🚀</text><text x="50" y="79" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">SOCIAL</text></svg></div>
-          <div class="card-txt">دعم الصفحات</div>
-          <div class="card-sub">اضغط للدخول</div>
-        </div>
-      </div>
+      <div class="grid" id="categoriesGrid"></div>
     </div>
 
     <!-- 2. صفحة الألعاب / الخدمات داخل القسم -->
     <div id="categoryView" class="hidden">
       <div class="nav-bar">
-        <div class="section-title" id="catViewTitle">🎮 شحن الألعاب</div>
+        <div class="section-title" id="catViewTitle">الأقسام</div>
         <button type="button" class="back-btn" onclick="showHome()">رجوع للأقسام ➔</button>
       </div>
       <div class="grid" id="itemsGrid"></div>
@@ -577,7 +565,7 @@
       </div>
       <div class="box-card">
         <ul class="info-list">
-          <li><b>1. اختر القسم واللعبة:</b>من الصفحة الرئيسية، اختر القسم المطلوب (شحن الألعاب، الرصيد، الاشتراكات، أو دعم الصفحات) ثم اضغط على اللعبة أو الخدمة.</li>
+          <li><b>1. اختر القسم واللعبة:</b>من الصفحة الرئيسية، اختر القسم المطلوب ثم اضغط على اللعبة أو الخدمة.</li>
           <li><b>2. حدد الباقة المناسبة:</b>اختر الباقة التي تريدها وستنتقل مباشرة إلى صفحة إتمام الطلب.</li>
           <li><b>3. أدخل بيانات حسابك بدقة:</b>اكتب ID اللاعب أو التاج أو رقم الهاتف أو رابط الحساب بشكل صحيح لضمان وصول الشحن فوراً.</li>
           <li><b>4. اختر طريقة الدفع وأرسل الطلب:</b>اختر الدفع اليدوي أو شام كاش أو محفظة الثقة، ثم اضغط على زر الإرسال عبر واتساب وأرفق صورة إشعار التحويل ليتم تنفيذ طلبك خلال دقائق.</li>
@@ -593,7 +581,7 @@
       </div>
       <div class="box-card">
         <ul class="info-list">
-          <li><b>🛡️ ضمان رسمي 100%:</b>جميع عمليات الشحن والاشتراكات في متجر KING TOP تتم بطرق رسمية وآمنة تماماً دون أي ضرر أو حظر على حسابك.</li>
+          <li><b>🛡️ ضمان رسمي:</b>جميع عمليات الشحن والاشتراكات في متجر KING TOP تتم بطرق رسمية وآمنة دون أي ضرر أو حظر على حسابك.</li>
           <li><b>⚠️ مسؤولية صحة البيانات:</b>الزبون مسؤول عن إدخال ID اللاعب أو الرقم أو الرابط بشكل صحيح؛ في حال إرسال ID خاطئ وتم الشحن له لا يمكن استرجاع المبلغ.</li>
           <li><b>⏱️ سرعة التنفيذ:</b>يتم تنفيذ الطلبات فوراً خلال دقائق من تأكيد وصول الحوالة، وفي أوقات الضغط قد يستغرق الطلب بضع دقائق إضافية.</li>
           <li><b>📸 إثبات التحويل:</b>عند الدفع عبر شام كاش أو محفظة الثقة، يرجى إرفاق لقطة شاشة لإشعار التحويل في محادثة الواتساب لتسريع التفعيل.</li>
@@ -632,336 +620,440 @@
         </div>
         <div class="form-group">
           <label>رفع صورة شعار المتجر (JPG / PNG):</label>
-          <input type="file" accept="image/*" onchange="uploadImageFile(this, 'storeLogo')">
+          <input type="file" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="uploadImageFile(this, 'storeLogo')">
           <div class="preview-row">
             <img id="storeLogoPreview" class="preview-img" src="" alt="الشعار">
             <button type="button" class="del-btn" style="padding: 6px 12px;" onclick="clearStoreLogo()">حذف صورة الشعار</button>
           </div>
         </div>
         <div class="form-group">
-          <label>رقم واتساب استقبال الطلبات (بدون +):</label>
-          <input type="text" id="cfgWhatsapp">
-        </div>
-        <div class="form-group">
-          <label>عنوان الترحيب الرئيسي:</label>
-          <input type="text" id="cfgHeroTitle">
-        </div>
-        <div class="form-group">
-          <label>وصف المتجر أسفل الترحيب:</label>
-          <input type="text" id="cfgHeroText">
+          <label>رقم واتساب الطلبات (بدون +):</label>
+          <input type="text" id="cfgWhatsapp" placeholder="84995359108">
         </div>
 
-        <h2>2. إدارة البطاقات والألعاب والأسعار</h2>
+        <h2>2. تعديل الأقسام والصور الخارجية والباقات</h2>
         <div class="form-group">
-          <label>اختر البطاقة لتعديل اسمها أو صورتها أو أسعارها:</label>
-          <select id="itemSelector" onchange="renderSelectedItemEditor()"></select>
+          <label>اختر القسم الخارجي:</label>
+          <select id="adminCatSelect" onchange="onAdminCategoryChange()"></select>
         </div>
-        <button type="button" class="btn-sub" onclick="createNewCard()">+ إضافة لعبة أو بطاقة جديدة للمتجر</button>
 
-        <div class="card-editor-box">
+        <!-- تعديل صورة واسم القسم الخارجي المختار -->
+        <div class="card-editor-box" style="margin-bottom: 14px;">
           <div class="form-group">
-            <label>اسم البطاقة / اللعبة:</label>
-            <input type="text" id="editItemName" oninput="updateCurrentItemField('name', this.value)">
+            <label>اسم القسم الخارجي:</label>
+            <input type="text" id="editCatTitle">
           </div>
           <div class="form-group">
-            <label>القسم الذي تظهر فيه:</label>
-            <select id="editItemCategory" onchange="updateCurrentItemField('category', this.value)">
-              <option value="games">🎮 شحن الألعاب</option>
-              <option value="telecom">📱 الرصيد والاتصالات</option>
-              <option value="subs">📺 الاشتراكات الرقمية</option>
-              <option value="social">🚀 دعم الصفحات</option>
-            </select>
+            <label>وصف القسم الخارجي:</label>
+            <input type="text" id="editCatSub">
           </div>
-          <div class="form-group">
-            <label>نص خانة الإدخال للزبون (مثل: أدخل ID اللاعب):</label>
-            <input type="text" id="editItemLabel" oninput="updateCurrentItemField('label', this.value)">
-          </div>
-          <div class="form-group">
-            <label>رفع أيقونة البطاقة من جهازك (JPG / PNG):</label>
-            <input type="file" accept="image/*" onchange="uploadImageFile(this, 'itemIcon')">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>رفع صورة للأيقونة الخارجية للقسم المختار (JPG / PNG من الهاتف):</label>
+            <input type="file" id="catIconFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="uploadCategoryImage(this)">
             <div class="preview-row">
-              <img id="itemIconPreview" class="preview-img" src="" alt="أيقونة البطاقة">
-              <button type="button" class="del-btn" style="padding: 6px 12px;" onclick="clearItemIcon()">استعادة الأيقونة الافتراضية</button>
+              <div id="catIconPreview" class="preview-img">🎮</div>
+              <button type="button" class="del-btn" style="padding: 6px 12px;" onclick="resetCategoryIcon()">إزالة الصورة (إرجاع الإيموجي)</button>
             </div>
           </div>
-
-          <label style="margin-top: 12px; color: var(--primary); font-weight: 700;">الباقات والأسعار:</label>
-          <div id="packagesEditor"></div>
-          <button type="button" class="btn-sub" onclick="addNewPackage()">+ إضافة باقة سعر جديدة</button>
-          <button type="button" class="btn-danger" onclick="deleteCurrentCard()">🗑️ حذف هذه البطاقة بالكامل</button>
         </div>
 
-        <hr style="border-color: var(--border); margin: 22px 0;">
-        <button type="button" class="btn-primary" id="saveAllBtn" onclick="publishToStore()">🚀 حفظ ونشر كل التعديلات على الموقع الرسمي</button>
-        <div class="status" id="saveStatus"></div>
+        <div class="form-group">
+          <label>اختر اللعبة / الخدمة داخل هذا القسم:</label>
+          <select id="adminItemSelect" onchange="loadAdminItemEditor()"></select>
+        </div>
+
+        <div id="adminItemEditor" class="card-editor-box">
+          <div class="form-group">
+            <label>اسم اللعبة / الخدمة:</label>
+            <input type="text" id="editItemName">
+          </div>
+          <div class="form-group">
+            <label>وصف مختصر:</label>
+            <input type="text" id="editItemSub">
+          </div>
+          <div class="form-group">
+            <label>صورة أو أيقونة البطاقة (إيموجي أو رابط صورة):</label>
+            <input type="text" id="editItemIcon">
+          </div>
+          <div class="form-group">
+            <label>الباقات والأسعار:</label>
+            <div id="adminPackagesList"></div>
+            <button type="button" class="btn-sub" onclick="addAdminPackageRow()">+ إضافة باقة جديدة</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveAdminChanges()">💾 حفظ جميع التعديلات</button>
+        <button type="button" class="btn-danger" onclick="resetDefaultStore()">🔄 استعادة الإعدادات الافتراضية</button>
+        <div class="status" id="adminSaveStatus" style="color: var(--success);"></div>
       </div>
     </div>
 
   </div>
 
   <script>
-    const categoryNames = {
-      games: "شحن الألعاب",
-      telecom: "الرصيد والاتصالات",
-      subs: "الاشتراكات الرقمية",
-      social: "دعم الصفحات"
-    };
-
-    const defaultItems = [
-      { id: "pubg", category: "games", name: "بوبجي عالمي", label: "أدخل ID اللاعب:", c1: "#f59e0b", badge: "PUBG", sub: "GLOBAL", iconImg: "", pkgs: [{ name: "60 UC", price: "1$" }, { name: "325 UC", price: "5$" }, { name: "660 UC", price: "10$" }, { name: "1800 UC", price: "25$" }] },
-      { id: "pubglite", category: "games", name: "بوبجي لايت", label: "أدخل ID اللاعب:", c1: "#38bdf8", badge: "PUBG", sub: "LITE", iconImg: "", pkgs: [{ name: "96 BC", price: "1.5$" }, { name: "300 BC", price: "4.5$" }, { name: "810 BC", price: "11$" }] },
-      { id: "pubgtr", category: "games", name: "بوبجي تركي", label: "أدخل ID اللاعب:", c1: "#ef4444", badge: "PUBG", sub: "TR 🇹🇷", iconImg: "", pkgs: [{ name: "60 UC TR", price: "0.95$" }, { name: "325 UC TR", price: "4.8$" }, { name: "660 UC TR", price: "9.5$" }] },
-      { id: "ff", category: "games", name: "فري فاير", label: "أدخل ID اللاعب:", c1: "#f97316", badge: "FF", sub: "FIRE 🔥", iconImg: "", pkgs: [{ name: "100 جوهرة", price: "1.1$" }, { name: "310 جوهرة", price: "3.2$" }, { name: "520 جوهرة", price: "5.2$" }, { name: "1060 جوهرة", price: "10.5$" }] },
-      { id: "cod", category: "games", name: "CALL OF DUTY", label: "أدخل ID اللاعب:", c1: "#eab308", badge: "COD", sub: "MOBILE", iconImg: "", pkgs: [{ name: "80 CP", price: "1.2$" }, { name: "420 CP", price: "5.5$" }, { name: "880 CP", price: "11$" }] },
-      { id: "coc", category: "games", name: "كلاش أوف كلانس", label: "أدخل تاج القرية (#TAG):", c1: "#fbbf24", badge: "COC", sub: "CLANS ⚔️", iconImg: "", pkgs: [{ name: "80 جوهرة", price: "1.2$" }, { name: "500 جوهرة", price: "5.5$" }, { name: "تذكرة ذهبية", price: "7.5$" }] },
-      { id: "cr", category: "games", name: "كلاش رويال", label: "أدخل تاج اللاعب (#TAG):", c1: "#3b82f6", badge: "CR", sub: "ROYALE 👑", iconImg: "", pkgs: [{ name: "80 جوهرة", price: "1.2$" }, { name: "500 جوهرة", price: "5.5$" }, { name: "تذكرة ماسية", price: "12.5$" }] },
-      { id: "jawaker", category: "games", name: "جواكر", label: "أدخل رقم اللاعب:", c1: "#dc2626", badge: "♠️", sub: "JAWAKER", iconImg: "", pkgs: [{ name: "10,000 توكنز", price: "1.5$" }, { name: "35,000 توكنز", price: "4.5$" }, { name: "120,000 توكنز", price: "14$" }] },
-      { id: "hayday", category: "games", name: "Hay Day", label: "أدخل تاج المزرعة (#TAG):", c1: "#22c55e", badge: "🌾", sub: "HAY DAY", iconImg: "", pkgs: [{ name: "50 جوهرة", price: "2.2$" }, { name: "130 جوهرة", price: "5.5$" }, { name: "تذكرة المزرعة", price: "5.5$" }] },
-      { id: "mtn", category: "telecom", name: "رصيد MTN", label: "أدخل رقم MTN:", c1: "#facc15", badge: "MTN", sub: "SYRIA", darkTxt: true, iconImg: "", pkgs: [{ name: "وحدات 5000", price: "0.6$" }, { name: "وحدات 15000", price: "1.6$" }, { name: "وحدات 50000", price: "5$" }] },
-      { id: "syriatel", category: "telecom", name: "رصيد Syriatel", label: "أدخل رقم سيرياتيل:", c1: "#dc2626", badge: "SYRIATEL", sub: "سيرياتيل", iconImg: "", pkgs: [{ name: "وحدات 5000", price: "0.6$" }, { name: "وحدات 15000", price: "1.6$" }, { name: "وحدات 50000", price: "5$" }] },
-      { id: "zain", category: "telecom", name: "زين العراق", label: "أدخل رقم زين:", c1: "#ec4899", badge: "ZAIN", sub: "زين 🇮🇶", iconImg: "", pkgs: [{ name: "كارت 5,000", price: "4.2$" }, { name: "كارت 10,000", price: "8.2$" }] },
-      { id: "tt", category: "telecom", name: "ترك تيليكوم", label: "أدخل الرقم التركي:", c1: "#0284c7", badge: "TT", sub: "TÜRK TELEKOM", iconImg: "", pkgs: [{ name: "100 ليرة", price: "3.3$" }, { name: "200 ليرة", price: "6.4$" }] },
-      { id: "turkcell", category: "telecom", name: "تروكسيل", label: "أدخل الرقم التركي:", c1: "#eab308", badge: "TURKCELL", sub: "🇹🇷", iconImg: "", pkgs: [{ name: "100 ليرة", price: "3.3$" }, { name: "200 ليرة", price: "6.4$" }] },
-      { id: "asiacell", category: "telecom", name: "آسيا سيل", label: "أدخل رقم آسيا سيل:", c1: "#e11d48", badge: "ASIACELL", sub: "آسيا سيل", iconImg: "", pkgs: [{ name: "كارت 5,000", price: "4.2$" }, { name: "كارت 10,000", price: "8.2$" }] },
-      { id: "netflix", category: "subs", name: "نتفليكس", label: "أدخل بريدك الإلكتروني:", c1: "#dc2626", badge: "N", sub: "NETFLIX", iconImg: "", pkgs: [{ name: "ملف خاص شهر", price: "3.5$" }, { name: "حساب كامل شهر", price: "11$" }] },
-      { id: "shahid", category: "subs", name: "شاهد VIP", label: "أدخل بريدك الإلكتروني:", c1: "#10b981", badge: "SHAHID", sub: "VIP", iconImg: "", pkgs: [{ name: "باقة VIP شهر", price: "3$" }, { name: "باقة الرياضة شهر", price: "6.5$" }] },
-      { id: "yt", category: "subs", name: "يوتيوب بريميوم", label: "أدخل بريد Gmail:", c1: "#ef4444", badge: "▶", sub: "PREMIUM", iconImg: "", pkgs: [{ name: "دعوة عائلية شهر", price: "2.5$" }, { name: "دعوة عائلية 3 أشهر", price: "6.5$" }] },
-      { id: "spotify", category: "subs", name: "سبوتيفاي", label: "أدخل بريد حسابك:", c1: "#22c55e", badge: "🎧", sub: "SPOTIFY", iconImg: "", pkgs: [{ name: "شهر فردي", price: "2.5$" }, { name: "3 أشهر", price: "6.5$" }] },
-      { id: "chatgpt", category: "subs", name: "ChatGPT Plus", label: "أدخل بريد حسابك:", c1: "#10a37f", badge: "AI", sub: "GPT-PLUS", iconImg: "", pkgs: [{ name: "تفعيل رسمي شهر", price: "21$" }] },
-      { id: "canva", category: "subs", name: "كانفا برو", label: "أدخل بريد حسابك:", c1: "#06b6d4", badge: "C", sub: "CANVA PRO", iconImg: "", pkgs: [{ name: "انضمام فريق شهر", price: "1.5$" }, { name: "انضمام فريق سنة", price: "5$" }] },
-      { id: "insta", category: "social", name: "دعم انستغرام", label: "أدخل رابط الحساب:", c1: "#ec4899", badge: "📸", sub: "INSTAGRAM", iconImg: "", pkgs: [{ name: "1000 متابع", price: "1.5$" }, { name: "1000 لايك", price: "0.7$" }, { name: "5000 مشاهدة", price: "0.8$" }] },
-      { id: "tiktok", category: "social", name: "دعم تيك توك", label: "أدخل رابط الحساب:", c1: "#06b6d4", badge: "🎵", sub: "TIKTOK", iconImg: "", pkgs: [{ name: "1000 متابع", price: "2.5$" }, { name: "1000 لايك", price: "1$" }, { name: "10,000 مشاهدة", price: "0.8$" }] },
-      { id: "fb", category: "social", name: "دعم فيسبوك", label: "أدخل رابط الصفحة:", c1: "#2563eb", badge: "f", sub: "FACEBOOK", iconImg: "", pkgs: [{ name: "1000 متابع صفحة", price: "2$" }, { name: "1000 لايك منشور", price: "1.2$" }] },
-      { id: "tg", category: "social", name: "دعم تيليغرام", label: "أدخل رابط القناة:", c1: "#0ea5e9", badge: "✈️", sub: "TELEGRAM", iconImg: "", pkgs: [{ name: "1000 عضو قناة", price: "2.2$" }, { name: "2000 مشاهدة منشور", price: "0.7$" }] },
-      { id: "ytsup", category: "social", name: "دعم يوتيوب", label: "أدخل رابط القناة:", c1: "#dc2626", badge: "▶", sub: "YOUTUBE", iconImg: "", pkgs: [{ name: "500 مشترك", price: "5.5$" }, { name: "1000 مشاهدة", price: "2.2$" }] }
-    ];
-
-    let storeConfig = {
-      storeName: "👑 KING TOP",
-      logoImg: "",
+    const DEFAULT_STORE = {
+      storeName: "KING TOP",
+      storeLogo: "",
       whatsapp: "84995359108",
-      heroTitle: "أهلاً بك في متجر KING TOP",
-      heroText: "شحن فوري وآمن لجميع الألعاب، الرصيد، الاشتراكات الرقمية، ودعم الحسابات",
-      items: JSON.parse(JSON.stringify(defaultItems))
+      categories: [
+        {
+          id: "games",
+          title: "شحن الألعاب",
+          sub: "فري فاير، ببجي، روبلوكس والمزيد",
+          icon: "🎮",
+          defaultIcon: "🎮",
+          items: [
+            {
+              id: "ff",
+              name: "فري فاير (Free Fire)",
+              sub: "شحن فوري عن طريق ID",
+              icon: "🔥",
+              inputLabel: "أدخل ID اللاعب في فري فاير:",
+              packages: [
+                { name: "100 جوهرة 💎", price: "1.2$" },
+                { name: "210 جوهرة 💎", price: "2.3$" },
+                { name: "530 جوهرة 💎", price: "5.5$" },
+                { name: "1080 جوهرة 💎", price: "10.8$" },
+                { name: "عضوية أسبوعية 👑", price: "2.2$" },
+                { name: "عضوية شهرية 👑", price: "9.5$" }
+              ]
+            },
+            {
+              id: "pubg",
+              name: "ببجي موبايل (PUBG)",
+              sub: "شدات UC رسمية وفورية",
+              icon: "🪖",
+              inputLabel: "أدخل ID اللاعب في ببجي:",
+              packages: [
+                { name: "60 شدة UC", price: "1.1$" },
+                { name: "325 شدة UC", price: "5.2$" },
+                { name: "660 شدة UC", price: "10.2$" },
+                { name: "1800 شدة UC", price: "25.5$" }
+              ]
+            },
+            {
+              id: "roblox",
+              name: "روبلوكس (Roblox)",
+              sub: "بطاقات وشحن روبوكس",
+              icon: "🟥",
+              inputLabel: "أدخل اسم المستخدم في روبلوكس:",
+              packages: [
+                { name: "400 Robux", price: "5.5$" },
+                { name: "800 Robux", price: "10.5$" },
+                { name: "1700 Robux", price: "21$" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "telecom",
+          title: "خدمات الاتصالات",
+          sub: "رصيد ووحدات وباقات إنترنت",
+          icon: "📡",
+          defaultIcon: "📡",
+          items: [
+            {
+              id: "syriatel",
+              name: "سيريتل (Syriatel)",
+              sub: "تحويل وحدات وباقات",
+              icon: "📶",
+              inputLabel: "أدخل رقم الموبايل:",
+              packages: [
+                { name: "5000 وحدة", price: "0.7$" },
+                { name: "10000 وحدة", price: "1.3$" },
+                { name: "25000 وحدة", price: "3.1$" }
+              ]
+            },
+            {
+              id: "mtn",
+              name: "إم تي إن (MTN)",
+              sub: "تحويل وحدات وباقات",
+              icon: "🟡",
+              inputLabel: "أدخل رقم الموبايل:",
+              packages: [
+                { name: "5000 وحدة", price: "0.7$" },
+                { name: "10000 وحدة", price: "1.3$" },
+                { name: "25000 وحدة", price: "3.1$" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "subs",
+          title: "الاشتراكات الرقمية",
+          sub: "نتفلكس، شاهد، سبوتيفاي، كانفا",
+          icon: "🎬",
+          defaultIcon: "🎬",
+          items: [
+            {
+              id: "netflix",
+              name: "نتفلكس (Netflix 4K)",
+              sub: "حسابات رسمية بضمان كامل",
+              icon: "🍿",
+              inputLabel: "أدخل بريدك الإلكتروني أو رقم واتساب:",
+              packages: [
+                { name: "ملف شخصي شهر كامل", price: "3.5$" },
+                { name: "حساب كامل شهر (5 ملفات)", price: "12$" }
+              ]
+            },
+            {
+              id: "shahid",
+              name: "شاهد VIP",
+              sub: "باقة المسلسلات والرياضة",
+              icon: "📺",
+              inputLabel: "أدخل بريدك الإلكتروني أو رقم واتساب:",
+              packages: [
+                { name: "اشتراك شهر VIP", price: "3$" },
+                { name: "اشتراك 3 أشهر VIP", price: "8$" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "social",
+          title: "دعم الصفحات",
+          sub: "متابعين، لايكات، مشاهدات حقيقية",
+          icon: "🚀",
+          defaultIcon: "🚀",
+          items: [
+            {
+              id: "insta",
+              name: "إنستغرام (Instagram)",
+              sub: "تزويد متابعين ولايكات",
+              icon: "📸",
+              inputLabel: "أدخل رابط الحساب أو اسم المستخدم:",
+              packages: [
+                { name: "1000 متابع", price: "1.5$" },
+                { name: "5000 متابع", price: "6.5$" },
+                { name: "1000 لايك", price: "0.6$" }
+              ]
+            },
+            {
+              id: "tiktok",
+              name: "تيك توك (TikTok)",
+              sub: "متابعين ومشاهدات سريعة",
+              icon: "🎵",
+              inputLabel: "أدخل رابط الحساب أو الفيديو:",
+              packages: [
+                { name: "1000 متابع", price: "2.2$" },
+                { name: "10000 مشاهدة", price: "0.8$" }
+              ]
+            }
+          ]
+        }
+      ]
     };
 
-    let adminCreds = { username: "", password: "" };
+    let storeData = JSON.parse(localStorage.getItem("kingtop_store_v1")) || structuredClone(DEFAULT_STORE);
+    let currentCat = null;
+    let currentItem = null;
+    let currentPkg = null;
+    let selectedPayment = "الدفع اليدوي";
     let isAdminLoggedIn = false;
-    let activeOrder = { section: "", game: "", pkgName: "", price: "", paymentMethod: "الدفع اليدوي" };
 
-    // القائمة الجانبية (الثلاث شرطات)
+    const ALL_VIEWS = ["homeView", "categoryView", "packagesView", "checkoutView", "howToView", "termsView", "adminView"];
+
+    function switchView(viewId) {
+      ALL_VIEWS.forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(viewId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function openDrawer() {
       document.getElementById("drawerOverlay").classList.remove("hidden");
       document.getElementById("sideDrawer").classList.remove("hidden");
     }
+
     function closeDrawer() {
       document.getElementById("drawerOverlay").classList.add("hidden");
       document.getElementById("sideDrawer").classList.add("hidden");
     }
 
-    // تحميل الإعدادات من السيرفر + الذاكرة المحلية لضمان التحديث الفوري
-    async function loadStoreConfig() {
-      try {
-        const localSaved = localStorage.getItem("kingtop_live_config");
-        if (localSaved) {
-          const parsedLocal = JSON.parse(localSaved);
-          storeConfig = { ...storeConfig, ...parsedLocal };
-        }
-      } catch (e) {}
+    function renderIconHtml(icon) {
+      if (icon && (icon.startsWith("http") || icon.startsWith("data:"))) {
+        return `<img src="${icon}" alt="">`;
+      }
+      return icon || "👑";
+    }
 
-      try {
-        const res = await fetch("/api/settings?t=" + Date.now(), { cache: "no-store" });
-        const data = await res.json();
-        if (data.ok && data.config) {
-          storeConfig = { ...storeConfig, ...data.config };
-          if (Array.isArray(data.config.items) && data.config.items.length > 0) {
-            storeConfig.items = data.config.items;
+    /* ضغط الصورة تلقائياً قبل الحفظ */
+    function compressImageFile(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
           }
-          localStorage.setItem("kingtop_live_config", JSON.stringify(storeConfig));
-        }
-      } catch (e) {}
-      applyHeaderAndHero();
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
+          callback(canvas.toDataURL(outType, 0.85));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    function applyHeaderAndHero() {
+    function applyBranding() {
       const logoEl = document.getElementById("headerLogo");
-      if (storeConfig.logoImg) {
-        logoEl.innerHTML = `<img src="${storeConfig.logoImg}" alt="logo"><span>${storeConfig.storeName}</span>`;
+      if (storeData.storeLogo) {
+        logoEl.innerHTML = `<img src="${storeData.storeLogo}" alt=""> ${storeData.storeName}`;
       } else {
-        logoEl.textContent = storeConfig.storeName;
+        logoEl.textContent = `👑 ${storeData.storeName}`;
       }
-      document.getElementById("drawerWaLink").href = "https://wa.me/" + storeConfig.whatsapp;
-      document.getElementById("heroTitle").textContent = storeConfig.heroTitle;
-      document.getElementById("heroText").textContent = storeConfig.heroText;
-    }
-
-    function buildIconHTML(item) {
-      if (item.iconImg) {
-        return `<img src="${item.iconImg}" alt="${item.name}">`;
-      }
-      const txtColor = item.darkTxt ? "#000" : "#fff";
-      const bg = item.c1 || "#f59e0b";
-      const badge = item.badge || "★";
-      const sub = item.sub || "KING TOP";
-      return `<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${bg}"/><text x="50" y="54" text-anchor="middle" fill="${txtColor}" font-weight="900" font-size="22">${badge}</text><text x="50" y="79" text-anchor="middle" fill="${txtColor}" font-weight="700" font-size="11">${sub}</text></svg>`;
-    }
-
-    function hideAllViews() {
-      ["homeView", "categoryView", "packagesView", "checkoutView", "howToView", "termsView", "adminView"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
+      document.getElementById("heroTitle").textContent = `أهلاً بك في متجر ${storeData.storeName}`;
+      document.getElementById("drawerWaLink").href = `https://wa.me/${storeData.whatsapp}`;
     }
 
     function showHome() {
-      hideAllViews();
-      document.getElementById("homeView").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      applyBranding();
+      const grid = document.getElementById("categoriesGrid");
+      grid.innerHTML = "";
+      storeData.categories.forEach(cat => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openCategory(cat.id);
+        card.innerHTML = `
+          <div class="card-bg">${renderIconHtml(cat.icon)}</div>
+          <div class="card-txt">${cat.title}</div>
+          <div class="card-sub">${cat.sub || ""}</div>
+        `;
+        grid.appendChild(card);
+      });
+      switchView("homeView");
     }
 
-    function openStaticPage(viewId) {
-      hideAllViews();
-      document.getElementById(viewId).classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function openCategory(catKey) {
-      hideAllViews();
-      document.getElementById("categoryView").classList.remove("hidden");
-      document.getElementById("catViewTitle").textContent = categoryNames[catKey] || "الأقسام";
-
+    function openCategory(catId) {
+      currentCat = storeData.categories.find(c => c.id === catId);
+      if (!currentCat) return;
+      document.getElementById("catViewTitle").textContent = currentCat.title;
       const grid = document.getElementById("itemsGrid");
-      const filtered = storeConfig.items.filter(i => i.category === catKey);
-      grid.innerHTML = filtered.map(item => `
-        <div class="card" onclick="openPackages('${item.id}')">
-          <div class="card-bg">${buildIconHTML(item)}</div>
+      grid.innerHTML = "";
+      currentCat.items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openPackages(item.id);
+        card.innerHTML = `
+          <div class="card-bg">${renderIconHtml(item.icon)}</div>
           <div class="card-txt">${item.name}</div>
-          <div class="card-sub">عرض الباقات</div>
-        </div>
-      `).join("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+          <div class="card-sub">${item.sub || ""}</div>
+        `;
+        grid.appendChild(card);
+      });
+      switchView("categoryView");
     }
 
     function openPackages(itemId) {
-      const item = storeConfig.items.find(i => i.id === itemId);
-      if (!item) return;
-
-      hideAllViews();
-      document.getElementById("packagesView").classList.remove("hidden");
-
-      document.getElementById("pkgViewTitle").textContent = "باقات " + item.name;
-      document.getElementById("backToCatBtn").onclick = () => openCategory(item.category);
-
+      currentItem = currentCat.items.find(i => i.id === itemId);
+      if (!currentItem) return;
+      document.getElementById("pkgViewTitle").textContent = currentItem.name;
+      document.getElementById("backToCatBtn").onclick = () => openCategory(currentCat.id);
       const grid = document.getElementById("packagesGrid");
-      grid.innerHTML = item.pkgs.map((pkg, idx) => `
-        <div class="card" onclick="openCheckout('${item.id}', ${idx})">
-          <div class="card-bg">${buildIconHTML(item)}</div>
+      grid.innerHTML = "";
+      currentItem.packages.forEach(pkg => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openCheckout(pkg);
+        card.innerHTML = `
+          <div class="card-bg">${renderIconHtml(currentItem.icon)}</div>
           <div class="card-txt">${pkg.name}</div>
           <div class="pkg-price">${pkg.price}</div>
-        </div>
-      `).join("");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+        `;
+        grid.appendChild(card);
+      });
+      switchView("packagesView");
     }
 
-    function openCheckout(itemId, pkgIdx) {
-      const item = storeConfig.items.find(i => i.id === itemId);
-      if (!item || !item.pkgs[pkgIdx]) return;
-      const pkg = item.pkgs[pkgIdx];
-      const catName = categoryNames[item.category] || item.category;
-
-      activeOrder = {
-        section: catName,
-        game: item.name,
-        pkgName: pkg.name,
-        price: pkg.price,
-        paymentMethod: "الدفع اليدوي"
-      };
-
-      hideAllViews();
-      document.getElementById("checkoutView").classList.remove("hidden");
-      document.getElementById("backToPkgBtn").onclick = () => openPackages(item.id);
-
+    function openCheckout(pkg) {
+      currentPkg = pkg;
+      document.getElementById("backToPkgBtn").onclick = () => openPackages(currentItem.id);
+      document.getElementById("accountInputLabel").textContent = currentItem.inputLabel || "أدخل ID اللاعب / البيانات المطلوبة:";
       document.getElementById("orderSummaryBox").innerHTML = `
-        <div>القسم: ${catName} | اللعبة: ${item.name}</div>
-        <div>الباقة: ${pkg.name} — السعر: <span style="color:var(--success);">${pkg.price}</span></div>
+        الخدمة: ${currentItem.name}<br>
+        الباقة: ${pkg.name} &nbsp;|&nbsp; السعر: ${pkg.price}
       `;
-
-      document.getElementById("accountInputLabel").textContent = item.label || "أدخل البيانات المطلوبة:";
-      document.getElementById("customerAccountInput").value = "";
       selectPayment("الدفع اليدوي");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      switchView("checkoutView");
     }
 
     function selectPayment(method) {
-      activeOrder.paymentMethod = method;
-      ["btnPayManual", "btnPaySham", "btnPayThiqa"].forEach(id => document.getElementById(id).classList.remove("active"));
-      ["panelManual", "panelSham", "panelThiqa"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      selectedPayment = method;
+      document.getElementById("btnPayManual").classList.toggle("active", method === "الدفع اليدوي");
+      document.getElementById("btnPaySham").classList.toggle("active", method === "شام كاش");
+      document.getElementById("btnPayThiqa").classList.toggle("active", method === "محفظة الثقة");
 
-      if (method === "الدفع اليدوي") {
-        document.getElementById("btnPayManual").classList.add("active");
-        document.getElementById("panelManual").classList.remove("hidden");
-      } else if (method === "شام كاش") {
-        document.getElementById("btnPaySham").classList.add("active");
-        document.getElementById("panelSham").classList.remove("hidden");
-      } else if (method === "محفظة الثقة") {
-        document.getElementById("btnPayThiqa").classList.add("active");
-        document.getElementById("panelThiqa").classList.remove("hidden");
-      }
+      document.getElementById("panelManual").classList.toggle("hidden", method !== "الدفع اليدوي");
+      document.getElementById("panelSham").classList.toggle("hidden", method !== "شام كاش");
+      document.getElementById("panelThiqa").classList.toggle("hidden", method !== "محفظة الثقة");
     }
 
     function copyText(elementId, btn) {
-      const text = document.getElementById(elementId).innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const old = btn.innerText;
-        btn.innerText = "✅ تم النسخ!";
-        setTimeout(() => { btn.innerText = old; }, 1800);
-      });
+      const text = document.getElementById(elementId).textContent.trim();
+      navigator.clipboard.writeText(text);
+      const oldText = btn.textContent;
+      btn.textContent = "✅ تم النسخ!";
+      setTimeout(() => (btn.textContent = oldText), 1800);
     }
 
     function submitFinalOrder() {
-      const accountVal = document.getElementById("customerAccountInput").value.trim();
-      if (!accountVal) {
+      const acc = document.getElementById("customerAccountInput").value.trim();
+      if (!acc) {
         alert("يرجى إدخال ID اللاعب أو بيانات الحساب أولاً!");
-        document.getElementById("customerAccountInput").focus();
         return;
       }
-
-      const phone = storeConfig.whatsapp || "84995359108";
-      const text = `مرحبا، KING TOP 👑 أريد الباقة التالية:
-القسم: ${activeOrder.section}
-اللعبة: ${activeOrder.game}
-الباقة: ${activeOrder.pkgName}
-السعر: ${activeOrder.price}
-بيانات الحساب / ID: ${accountVal}
-طريقة الدفع: ${activeOrder.paymentMethod}`;
-
-      window.location.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+      const msg =
+        `👑 طلب جديد من متجر ${storeData.storeName}\n` +
+        `━━━━━━━━━━━━━━\n` +
+        `🎮 الخدمة: ${currentItem.name}\n` +
+        `📦 الباقة: ${currentPkg.name}\n` +
+        `💰 السعر: ${currentPkg.price}\n` +
+        `🆔 البيانات: ${acc}\n` +
+        `💳 طريقة الدفع: ${selectedPayment}\n` +
+        `━━━━━━━━━━━━━━`;
+      const url = `https://wa.me/${storeData.whatsapp}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
     }
 
-    /* ================= لوحة الإدارة الشاملة جوا الموقع ================= */
+    function openStaticPage(viewId) {
+      switchView(viewId);
+    }
+
+    /* لوحة الإدارة */
     function openAdminSection() {
-      hideAllViews();
-      document.getElementById("adminView").classList.remove("hidden");
+      switchView("adminView");
       if (isAdminLoggedIn) {
         document.getElementById("adminLoginBox").classList.add("hidden");
         document.getElementById("adminDashboardBox").classList.remove("hidden");
-        populateAdminFields();
-      } else {
-        document.getElementById("adminLoginBox").classList.remove("hidden");
-        document.getElementById("adminDashboardBox").classList.add("hidden");
+        initAdminForm();
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function adminLogin() {
       const username = document.getElementById("adminUser").value.trim();
-      const password = document.getElementById("adminPass").value;
-      const st = document.getElementById("loginStatus");
+      const password = document.getElementById("adminPass").value.trim();
+      const statusEl = document.getElementById("loginStatus");
       const btn = document.getElementById("adminLoginBtn");
-      if (!username || !password) return;
+
+      if (!username || !password) {
+        statusEl.textContent = "❌ يرجى إدخال اسم المستخدم وكلمة السر!";
+        return;
+      }
 
       btn.disabled = true;
-      btn.innerText = "جاري التحقق...";
-      st.innerText = "";
+      btn.textContent = "جاري التحقق...";
+      statusEl.textContent = "";
 
       try {
         const res = await fetch("/api/check-admin", {
@@ -970,189 +1062,156 @@
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
+
         if (data.ok) {
           isAdminLoggedIn = true;
-          adminCreds = { username, password };
           document.getElementById("adminLoginBox").classList.add("hidden");
           document.getElementById("adminDashboardBox").classList.remove("hidden");
-          populateAdminFields();
+          initAdminForm();
         } else {
-          st.innerText = "اسم المستخدم أو كلمة السر غير صحيحة!";
+          statusEl.textContent = "❌ اسم المستخدم أو كلمة السر غير صحيحة!";
         }
-      } catch (e) {
-        st.innerText = "تعذر الاتصال بالسيرفر.";
+      } catch (err) {
+        statusEl.textContent = "⚠️ تعذر الاتصال بالخادم، تأكد من وجود ملف api/check-admin.js";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول لوحة الإدارة";
       }
-      btn.disabled = false;
-      btn.innerText = "دخول لوحة الإدارة";
     }
 
-    function populateAdminFields() {
-      document.getElementById("cfgStoreName").value = storeConfig.storeName;
-      document.getElementById("storeLogoPreview").src = storeConfig.logoImg || "";
-      document.getElementById("cfgWhatsapp").value = storeConfig.whatsapp;
-      document.getElementById("cfgHeroTitle").value = storeConfig.heroTitle;
-      document.getElementById("cfgHeroText").value = storeConfig.heroText;
-      refreshItemSelector(0);
+    function initAdminForm() {
+      document.getElementById("cfgStoreName").value = storeData.storeName;
+      document.getElementById("cfgWhatsapp").value = storeData.whatsapp;
+      document.getElementById("storeLogoPreview").src = storeData.storeLogo || "";
+
+      const catSelect = document.getElementById("adminCatSelect");
+      catSelect.innerHTML = "";
+      storeData.categories.forEach((c, idx) => {
+        catSelect.innerHTML += `<option value="${idx}">${c.title}</option>`;
+      });
+      onAdminCategoryChange();
     }
 
-    function uploadImageFile(input, targetType) {
+    function onAdminCategoryChange() {
+      const catIdx = document.getElementById("adminCatSelect").value;
+      const cat = storeData.categories[catIdx];
+
+      document.getElementById("editCatTitle").value = cat.title;
+      document.getElementById("editCatSub").value = cat.sub || "";
+      document.getElementById("catIconPreview").innerHTML = renderIconHtml(cat.icon);
+      document.getElementById("catIconFileInput").value = "";
+
+      const itemSelect = document.getElementById("adminItemSelect");
+      itemSelect.innerHTML = "";
+      cat.items.forEach((item, idx) => {
+        itemSelect.innerHTML += `<option value="${idx}">${item.name}</option>`;
+      });
+      loadAdminItemEditor();
+    }
+
+    function uploadCategoryImage(input) {
       const file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
-          const maxSize = 180;
-          let w = img.width, h = img.height;
-          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
-          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      compressImageFile(file, 260, (dataUrl) => {
+        const catIdx = document.getElementById("adminCatSelect").value;
+        storeData.categories[catIdx].icon = dataUrl;
+        document.getElementById("catIconPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
+        localStorage.setItem("kingtop_store_v1", JSON.stringify(storeData));
+      });
+    }
 
-          if (targetType === "storeLogo") {
-            storeConfig.logoImg = compressedDataUrl;
-            document.getElementById("storeLogoPreview").src = compressedDataUrl;
-          } else if (targetType === "itemIcon") {
-            const idx = parseInt(document.getElementById("itemSelector").value, 10);
-            storeConfig.items[idx].iconImg = compressedDataUrl;
-            document.getElementById("itemIconPreview").src = compressedDataUrl;
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+    function resetCategoryIcon() {
+      const catIdx = document.getElementById("adminCatSelect").value;
+      const cat = storeData.categories[catIdx];
+      cat.icon = cat.defaultIcon || "👑";
+      document.getElementById("catIconPreview").innerHTML = renderIconHtml(cat.icon);
+      document.getElementById("catIconFileInput").value = "";
+      localStorage.setItem("kingtop_store_v1", JSON.stringify(storeData));
+    }
+
+    function loadAdminItemEditor() {
+      const catIdx = document.getElementById("adminCatSelect").value;
+      const itemIdx = document.getElementById("adminItemSelect").value;
+      const item = storeData.categories[catIdx].items[itemIdx];
+
+      document.getElementById("editItemName").value = item.name;
+      document.getElementById("editItemSub").value = item.sub || "";
+      document.getElementById("editItemIcon").value = item.icon || "";
+
+      const pkgList = document.getElementById("adminPackagesList");
+      pkgList.innerHTML = "";
+      item.packages.forEach(p => addAdminPackageRow(p.name, p.price));
+    }
+
+    function addAdminPackageRow(name = "", price = "") {
+      const row = document.createElement("div");
+      row.className = "pkg-row";
+      row.innerHTML = `
+        <input type="text" class="pkg-name-in" placeholder="اسم الباقة" value="${name}">
+        <input type="text" class="pkg-price-in" placeholder="السعر" value="${price}">
+        <button type="button" class="del-btn" onclick="this.parentElement.remove()">✕</button>
+      `;
+      document.getElementById("adminPackagesList").appendChild(row);
+    }
+
+    function uploadImageFile(input, target) {
+      const file = input.files[0];
+      if (!file) return;
+      compressImageFile(file, 260, (dataUrl) => {
+        if (target === "storeLogo") {
+          storeData.storeLogo = dataUrl;
+          document.getElementById("storeLogoPreview").src = dataUrl;
+        }
+      });
     }
 
     function clearStoreLogo() {
-      storeConfig.logoImg = "";
+      storeData.storeLogo = "";
       document.getElementById("storeLogoPreview").src = "";
     }
 
-    function clearItemIcon() {
-      const idx = parseInt(document.getElementById("itemSelector").value, 10);
-      storeConfig.items[idx].iconImg = "";
-      document.getElementById("itemIconPreview").src = "";
+    function saveAdminChanges() {
+      storeData.storeName = document.getElementById("cfgStoreName").value.trim() || "KING TOP";
+      storeData.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "84995359108";
+
+      const catIdx = document.getElementById("adminCatSelect").value;
+      const cat = storeData.categories[catIdx];
+      cat.title = document.getElementById("editCatTitle").value.trim() || cat.title;
+      cat.sub = document.getElementById("editCatSub").value.trim();
+
+      const itemIdx = document.getElementById("adminItemSelect").value;
+      const item = cat.items[itemIdx];
+
+      item.name = document.getElementById("editItemName").value.trim();
+      item.sub = document.getElementById("editItemSub").value.trim();
+      item.icon = document.getElementById("editItemIcon").value.trim();
+
+      const updatedPkgs = [];
+      document.querySelectorAll("#adminPackagesList .pkg-row").forEach(row => {
+        const n = row.querySelector(".pkg-name-in").value.trim();
+        const p = row.querySelector(".pkg-price-in").value.trim();
+        if (n && p) updatedPkgs.push({ name: n, price: p });
+      });
+      item.packages = updatedPkgs;
+
+      localStorage.setItem("kingtop_store_v1", JSON.stringify(storeData));
+      applyBranding();
+      initAdminForm();
+      const st = document.getElementById("adminSaveStatus");
+      st.textContent = "✅ تم حفظ جميع التعديلات بنجاح!";
+      setTimeout(() => (st.textContent = ""), 2500);
     }
 
-    function refreshItemSelector(selectedIndex = 0) {
-      const sel = document.getElementById("itemSelector");
-      sel.innerHTML = storeConfig.items.map((item, idx) =>
-        `<option value="${idx}">${item.name}</option>`
-      ).join("");
-      sel.value = selectedIndex;
-      renderSelectedItemEditor();
+    function resetDefaultStore() {
+      if (!confirm("هل أنت متأكد من استعادة الإعدادات الافتراضية؟")) return;
+      localStorage.removeItem("kingtop_store_v1");
+      storeData = structuredClone(DEFAULT_STORE);
+      initAdminForm();
+      applyBranding();
+      alert("تمت الاستعادة بنجاح!");
     }
 
-    function renderSelectedItemEditor() {
-      const idx = parseInt(document.getElementById("itemSelector").value, 10);
-      const item = storeConfig.items[idx];
-      if (!item) return;
-
-      document.getElementById("editItemName").value = item.name;
-      document.getElementById("editItemCategory").value = item.category;
-      document.getElementById("editItemLabel").value = item.label || "أدخل البيانات المطلوبة:";
-      document.getElementById("itemIconPreview").src = item.iconImg || "";
-
-      const container = document.getElementById("packagesEditor");
-      container.innerHTML = item.pkgs.map((p, pIdx) => `
-        <div class="pkg-row">
-          <input type="text" value="${p.name}" oninput="storeConfig.items[${idx}].pkgs[${pIdx}].name = this.value" placeholder="اسم الباقة">
-          <input type="text" value="${p.price}" oninput="storeConfig.items[${idx}].pkgs[${pIdx}].price = this.value" placeholder="السعر">
-          <button type="button" class="del-btn" onclick="removePackage(${idx}, ${pIdx})">✕</button>
-        </div>
-      `).join("");
-    }
-
-    function updateCurrentItemField(field, value) {
-      const idx = parseInt(document.getElementById("itemSelector").value, 10);
-      storeConfig.items[idx][field] = value;
-      if (field === "name") {
-        document.getElementById("itemSelector").options[idx].text = value;
-      }
-    }
-
-    function createNewCard() {
-      const newCard = {
-        id: "custom_" + Date.now(),
-        category: "games",
-        name: "لعبة جديدة",
-        label: "أدخل ID اللاعب:",
-        c1: "#f59e0b",
-        badge: "NEW",
-        sub: "KING TOP",
-        iconImg: "",
-        pkgs: [{ name: "باقة 1", price: "1$" }]
-      };
-      storeConfig.items.unshift(newCard);
-      refreshItemSelector(0);
-    }
-
-    function deleteCurrentCard() {
-      if (storeConfig.items.length <= 1) return alert("يجب بقاء بطاقة واحدة على الأقل.");
-      const idx = parseInt(document.getElementById("itemSelector").value, 10);
-      if (!confirm(`هل أنت متأكد من حذف "${storeConfig.items[idx].name}"؟`)) return;
-      storeConfig.items.splice(idx, 1);
-      refreshItemSelector(0);
-    }
-
-    function addNewPackage() {
-      const idx = parseInt(document.getElementById("itemSelector").value, 10);
-      storeConfig.items[idx].pkgs.push({ name: "باقة جديدة", price: "1$" });
-      renderSelectedItemEditor();
-    }
-
-    function removePackage(itemIdx, pkgIdx) {
-      if (storeConfig.items[itemIdx].pkgs.length <= 1) return alert("يجب بقاء باقة واحدة على الأقل.");
-      storeConfig.items[itemIdx].pkgs.splice(pkgIdx, 1);
-      renderSelectedItemEditor();
-    }
-
-    async function publishToStore() {
-      const btn = document.getElementById("saveAllBtn");
-      const st = document.getElementById("saveStatus");
-      storeConfig.storeName = document.getElementById("cfgStoreName").value.trim() || "👑 KING TOP";
-      storeConfig.whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "84995359108";
-      storeConfig.heroTitle = document.getElementById("cfgHeroTitle").value.trim() || "أهلاً بك في متجر KING TOP";
-      storeConfig.heroText = document.getElementById("cfgHeroText").value.trim();
-
-      // تطبيق فوري على المتجر وحفظ محلي
-      applyHeaderAndHero();
-      localStorage.setItem("kingtop_live_config", JSON.stringify(storeConfig));
-
-      btn.disabled = true;
-      btn.innerText = "جاري الحفظ والنشر...";
-      st.innerText = "";
-
-      try {
-        const res = await fetch("/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            username: adminCreds.username,
-            password: adminCreds.password,
-            config: storeConfig
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          st.style.color = "var(--success)";
-          st.innerText = "✅ تم الحفظ والنشر بنجاح على الموقع الرسمي لكل الزبائن!";
-        } else {
-          st.style.color = "var(--primary)";
-          st.innerText = "⚠️ تم الحفظ على جهازك فوراً، لكن السيرفر أعاد: " + (data.error || "تأكد من Upstash");
-        }
-      } catch (e) {
-        st.style.color = "var(--primary)";
-        st.innerText = "⚠️ تم الحفظ محلياً في المتجر، تعذر الوصول للسيرفر السحابي.";
-      }
-      btn.disabled = false;
-      btn.innerText = "🚀 حفظ ونشر كل التعديلات على الموقع الرسمي";
-    }
-
-    loadStoreConfig();
+    showHome();
   </script>
 </body>
 </html>
