@@ -27,7 +27,6 @@
       padding-bottom: 60px;
     }
 
-    /* الهيدر وزر الثلاث شرطات */
     header {
       background: #111827;
       border-bottom: 1px solid var(--border);
@@ -74,7 +73,6 @@
       font-weight: 900;
     }
 
-    /* القائمة الجانبية للثلاث شرطات */
     .drawer-overlay {
       position: fixed;
       inset: 0;
@@ -282,6 +280,27 @@
     }
     .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
 
+    /* زر اختيار صورة واضح وسهل للموبايل */
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px dashed var(--primary);
+      color: var(--primary);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+    .upload-label-btn:active {
+      background: rgba(245, 158, 11, 0.3);
+    }
+
     .pay-options {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -399,11 +418,11 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .preview-img {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 14px;
       object-fit: cover;
       border: 2px solid var(--primary);
@@ -413,6 +432,7 @@
       justify-content: center;
       font-size: 1.8rem;
       overflow: hidden;
+      flex-shrink: 0;
     }
     .preview-img img, .preview-img svg {
       width: 100%;
@@ -619,11 +639,14 @@
           <input type="text" id="cfgStoreName">
         </div>
         <div class="form-group">
-          <label>رفع صورة شعار المتجر (JPG / PNG):</label>
-          <input type="file" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="uploadImageFile(this, 'storeLogo')">
+          <label>صورة شعار المتجر (من التليفون / المعرض أو الكاميرا):</label>
+          <label class="upload-label-btn">
+            📷 اضغط لاختيار صورة الشعار من التليفون
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadImageFile(this, 'storeLogo')">
+          </label>
           <div class="preview-row">
             <img id="storeLogoPreview" class="preview-img" src="" alt="الشعار">
-            <button type="button" class="del-btn" style="padding: 6px 12px;" onclick="clearStoreLogo()">حذف صورة الشعار</button>
+            <button type="button" class="del-btn" style="padding: 8px 12px;" onclick="clearStoreLogo()">حذف صورة الشعار</button>
           </div>
         </div>
         <div class="form-group">
@@ -631,13 +654,12 @@
           <input type="text" id="cfgWhatsapp" placeholder="84995359108">
         </div>
 
-        <h2>2. تعديل الأقسام والصور الخارجية والباقات</h2>
+        <h2>2. تعديل الأقسام والصور الخارجية</h2>
         <div class="form-group">
           <label>اختر القسم الخارجي:</label>
           <select id="adminCatSelect" onchange="onAdminCategoryChange()"></select>
         </div>
 
-        <!-- تعديل صورة واسم القسم الخارجي المختار -->
         <div class="card-editor-box" style="margin-bottom: 14px;">
           <div class="form-group">
             <label>اسم القسم الخارجي:</label>
@@ -648,17 +670,21 @@
             <input type="text" id="editCatSub">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label>رفع صورة للأيقونة الخارجية للقسم المختار (JPG / PNG من الهاتف):</label>
-            <input type="file" id="catIconFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="uploadCategoryImage(this)">
+            <label>صورة القسم الخارجي (من التليفون):</label>
+            <label class="upload-label-btn">
+              🖼️ اضغط لاختيار صورة القسم من التليفون
+              <input type="file" id="catIconFileInput" accept="image/*" style="display:none;" onchange="uploadCategoryImage(this)">
+            </label>
             <div class="preview-row">
               <div id="catIconPreview" class="preview-img">🎮</div>
-              <button type="button" class="del-btn" style="padding: 6px 12px;" onclick="resetCategoryIcon()">إزالة الصورة (إرجاع الافتراضي)</button>
+              <button type="button" class="del-btn" style="padding: 8px 12px;" onclick="resetCategoryIcon()">حذف الصورة</button>
             </div>
           </div>
         </div>
 
+        <h2>3. تعديل الألعاب / الخدمات الداخلية وصورها</h2>
         <div class="form-group">
-          <label>اختر اللعبة / الخدمة داخل هذا القسم:</label>
+          <label>اختر اللعبة / الخدمة داخل القسم:</label>
           <select id="adminItemSelect" onchange="loadAdminItemEditor()"></select>
         </div>
 
@@ -672,8 +698,15 @@
             <input type="text" id="editItemSub">
           </div>
           <div class="form-group">
-            <label>أيقونة البطاقة (إيموجي أو رابط صورة):</label>
-            <input type="text" id="editItemIcon">
+            <label>صورة اللعبة / الخدمة (من التليفون):</label>
+            <label class="upload-label-btn">
+              🖼️ اضغط لاختيار صورة من التليفون
+              <input type="file" id="itemIconFileInput" accept="image/*" style="display:none;" onchange="uploadItemImage(this)">
+            </label>
+            <div class="preview-row">
+              <div id="itemIconPreview" class="preview-img">🔥</div>
+              <button type="button" class="del-btn" style="padding: 8px 12px;" onclick="resetItemIcon()">حذف الصورة</button>
+            </div>
           </div>
           <div class="form-group">
             <label>الباقات والأسعار:</label>
@@ -711,6 +744,7 @@
               name: "فري فاير",
               sub: "عرض الباقات",
               icon: svgBox("#ea580c", "FF", "FIRE 🔥", "#fff", 26),
+              defaultIcon: svgBox("#ea580c", "FF", "FIRE 🔥", "#fff", 26),
               inputLabel: "أدخل ID اللاعب في فري فاير:",
               packages: [
                 { name: "100 جوهرة", price: "1.1$" },
@@ -726,6 +760,7 @@
               name: "بوبجي عالمي",
               sub: "عرض الباقات",
               icon: svgBox("#f59e0b", "PUBG", "GLOBAL", "#fff", 20),
+              defaultIcon: svgBox("#f59e0b", "PUBG", "GLOBAL", "#fff", 20),
               inputLabel: "أدخل ID اللاعب في بوبجي عالمي:",
               packages: [
                 { name: "60 UC", price: "1$" },
@@ -739,6 +774,7 @@
               name: "بوبجي لايت",
               sub: "عرض الباقات",
               icon: svgBox("#0284c7", "PUBG", "LITE", "#fff", 20),
+              defaultIcon: svgBox("#0284c7", "PUBG", "LITE", "#fff", 20),
               inputLabel: "أدخل ID اللاعب في بوبجي لايت:",
               packages: [
                 { name: "96 BC", price: "1.5$" },
@@ -750,6 +786,7 @@
               name: "كلاش أوف كلانس",
               sub: "عرض الباقات",
               icon: svgBox("#d97706", "COC", "CLANS ⚔️", "#fff", 22),
+              defaultIcon: svgBox("#d97706", "COC", "CLANS ⚔️", "#fff", 22),
               inputLabel: "أدخل تاج القرية (#TAG):",
               packages: [
                 { name: "80 جوهرة", price: "1.2$" },
@@ -761,6 +798,7 @@
               name: "كلاش رويال",
               sub: "عرض الباقات",
               icon: svgBox("#2563eb", "CR", "ROYALE 👑", "#fff", 24),
+              defaultIcon: svgBox("#2563eb", "CR", "ROYALE 👑", "#fff", 24),
               inputLabel: "أدخل تاج اللاعب (#TAG):",
               packages: [
                 { name: "80 جوهرة", price: "1.2$" },
@@ -772,6 +810,7 @@
               name: "جواكر",
               sub: "عرض الباقات",
               icon: svgBox("#b91c1c", "♠️", "JAWAKER", "#fff", 26),
+              defaultIcon: svgBox("#b91c1c", "♠️", "JAWAKER", "#fff", 26),
               inputLabel: "أدخل رقم اللاعب في جواكر:",
               packages: [
                 { name: "10,000 توكنز", price: "1.6$" },
@@ -792,6 +831,7 @@
               name: "سيريتل",
               sub: "وحدات وباقات",
               icon: svgBox("#dc2626", "SYR", "SYRIATEL", "#fff", 22),
+              defaultIcon: svgBox("#dc2626", "SYR", "SYRIATEL", "#fff", 22),
               inputLabel: "أدخل رقم الموبايل:",
               packages: [
                 { name: "5000 وحدة", price: "0.7$" },
@@ -804,6 +844,7 @@
               name: "MTN",
               sub: "وحدات وباقات",
               icon: svgBox("#eab308", "MTN", "SYRIA", "#000", 24),
+              defaultIcon: svgBox("#eab308", "MTN", "SYRIA", "#000", 24),
               inputLabel: "أدخل رقم الموبايل:",
               packages: [
                 { name: "5000 وحدة", price: "0.7$" },
@@ -825,6 +866,7 @@
               name: "نتفلكس 4K",
               sub: "حسابات رسمية",
               icon: svgBox("#b91c1c", "N", "NETFLIX", "#fff", 34),
+              defaultIcon: svgBox("#b91c1c", "N", "NETFLIX", "#fff", 34),
               inputLabel: "أدخل بريدك الإلكتروني أو رقم واتساب:",
               packages: [
                 { name: "اشتراك شهر كامل", price: "3.5$" },
@@ -836,6 +878,7 @@
               name: "شاهد VIP",
               sub: "مسلسلات ورياضة",
               icon: svgBox("#059669", "VIP", "SHAHID", "#fff", 22),
+              defaultIcon: svgBox("#059669", "VIP", "SHAHID", "#fff", 22),
               inputLabel: "أدخل بريدك الإلكتروني أو رقم واتساب:",
               packages: [
                 { name: "اشتراك شهر كامل", price: "3$" },
@@ -856,6 +899,7 @@
               name: "إنستغرام",
               sub: "متابعين ولايكات",
               icon: svgBox("#db2777", "IG", "FOLLOW", "#fff", 24),
+              defaultIcon: svgBox("#db2777", "IG", "FOLLOW", "#fff", 24),
               inputLabel: "أدخل رابط الحساب أو اسم المستخدم:",
               packages: [
                 { name: "1000 متابع إنستغرام", price: "1.5$" },
@@ -867,6 +911,7 @@
               name: "تيك توك",
               sub: "متابعين ومشاهدات",
               icon: svgBox("#0f172a", "TT", "FOLLOW", "#fff", 24),
+              defaultIcon: svgBox("#0f172a", "TT", "FOLLOW", "#fff", 24),
               inputLabel: "أدخل رابط الحساب أو اسم المستخدم:",
               packages: [
                 { name: "1000 متابع تيك توك", price: "2.2$" },
@@ -912,7 +957,7 @@
       return icon;
     }
 
-    /* ضغط الصورة تلقائياً قبل الحفظ */
+    /* ضغط الصورة تلقائياً من المعرض أو الكاميرا قبل الحفظ */
     function compressImageFile(file, maxSize, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1165,6 +1210,30 @@
       localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
     }
 
+    function uploadItemImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+      compressImageFile(file, 260, (dataUrl) => {
+        const catIdx = document.getElementById("adminCatSelect").value;
+        const itemIdx = document.getElementById("adminItemSelect").value;
+        storeData.categories[catIdx].items[itemIdx].icon = dataUrl;
+        document.getElementById("itemIconPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
+        localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+      });
+    }
+
+    function resetItemIcon() {
+      const catIdx = document.getElementById("adminCatSelect").value;
+      const itemIdx = document.getElementById("adminItemSelect").value;
+      const item = storeData.categories[catIdx].items[itemIdx];
+      const defCat = DEFAULT_STORE.categories.find(c => c.id === storeData.categories[catIdx].id);
+      const defItem = defCat ? defCat.items.find(i => i.id === item.id) : null;
+      item.icon = item.defaultIcon || (defItem ? defItem.icon : "🎮");
+      document.getElementById("itemIconPreview").innerHTML = renderIconHtml(item.icon);
+      document.getElementById("itemIconFileInput").value = "";
+      localStorage.setItem("kingtop_store_v2", JSON.stringify(storeData));
+    }
+
     function loadAdminItemEditor() {
       const catIdx = document.getElementById("adminCatSelect").value;
       const itemIdx = document.getElementById("adminItemSelect").value;
@@ -1172,7 +1241,8 @@
 
       document.getElementById("editItemName").value = item.name;
       document.getElementById("editItemSub").value = item.sub || "";
-      document.getElementById("editItemIcon").value = item.icon.startsWith("<svg") ? "" : (item.icon || "");
+      document.getElementById("itemIconPreview").innerHTML = renderIconHtml(item.icon);
+      document.getElementById("itemIconFileInput").value = "";
 
       const pkgList = document.getElementById("adminPackagesList");
       pkgList.innerHTML = "";
@@ -1220,8 +1290,6 @@
 
       item.name = document.getElementById("editItemName").value.trim();
       item.sub = document.getElementById("editItemSub").value.trim();
-      const newIconVal = document.getElementById("editItemIcon").value.trim();
-      if (newIconVal) item.icon = newIconVal;
 
       const updatedPkgs = [];
       document.querySelectorAll("#adminPackagesList .pkg-row").forEach(row => {
